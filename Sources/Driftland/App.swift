@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         DesktopController.shared.start()
+        _ = Updater.shared   // starts Sparkle's scheduled checks in release builds
         // Launched by the user (Finder, Raycast, Spotlight): show the window.
         // Launched at login or by a driftland:// command: stay quietly in the background.
         guard !launchedAsLoginItem else { return }
@@ -117,6 +118,10 @@ struct MenuContent: View {
             .keyboardShortcut("p")
         Button("Refresh Icons") { DesktopController.shared.refreshIcons() }
             .keyboardShortcut("r")
+        if Updater.shared.isAvailable {
+            Button("Check for Updates…") { Updater.shared.checkForUpdates() }
+                .disabled(!Updater.shared.canCheck)
+        }
         Divider()
         Button("Quit Driftland") { NSApp.terminate(nil) }
             .keyboardShortcut("q")

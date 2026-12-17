@@ -420,9 +420,7 @@ struct LifePane: View {
 // MARK: About
 
 struct AboutPane: View {
-    private var version: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
-    }
+    @Bindable private var updater = Updater.shared
 
     var body: some View {
         Form {
@@ -431,12 +429,26 @@ struct AboutPane: View {
                     Image(nsImage: NSApp.applicationIconImage)
                         .resizable().frame(width: 96, height: 96)
                     Text("Driftland").font(.title.weight(.semibold))
-                    Text("Version \(version)").font(.callout).foregroundStyle(.secondary).monospacedDigit()
+                    Text("Version \(updater.version)").font(.callout).foregroundStyle(.secondary).monospacedDigit()
                     Text("Your icons become islands. Move an icon and the land follows it.")
                         .multilineTextAlignment(.center).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
+            }
+            if updater.isAvailable {
+                Section {
+                    Toggle("Check for updates automatically", isOn: $updater.automaticallyChecks)
+                    HStack {
+                        Text("Updates are downloaded from the Driftland releases page and checked against its signature before installing.")
+                            .font(.callout).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Check Now") { updater.checkForUpdates() }
+                            .disabled(!updater.canCheck)
+                    }
+                } header: {
+                    SectionTitle(title: "Updates", symbol: "arrow.down.circle")
+                }
             }
             Section {
                 LabeledContent("Next scene") { Text("⌘N in the menu bar menu").foregroundStyle(.secondary) }
