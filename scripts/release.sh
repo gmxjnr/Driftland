@@ -25,7 +25,8 @@ fi
 
 ED_PUBLIC_KEY=""
 if [[ -n "$FEED_URL" ]]; then
-  ED_PUBLIC_KEY=$("$SPARKLE_BIN/generate_keys" -p 2>/dev/null || true)
+  ED_PUBLIC_KEY=$("$SPARKLE_BIN/generate_keys" -p 2>/dev/null) || ED_PUBLIC_KEY=""
+  [[ "$ED_PUBLIC_KEY" =~ ^[A-Za-z0-9+/=]{40,}$ ]] || ED_PUBLIC_KEY=""
   if [[ -z "$ED_PUBLIC_KEY" ]]; then
     echo "Creating the Sparkle update-signing key in your login keychain (back it up: generate_keys -x)…"
     "$SPARKLE_BIN/generate_keys" >/dev/null
@@ -62,6 +63,7 @@ fi
 
 if [[ -n "$FEED_URL" ]]; then
   SIG=$("$SPARKLE_BIN/sign_update" "$DMG")   # sparkle:edSignature="…" length="…"
+  [[ "$SIG" == sparkle:edSignature=* ]] || { echo "Signing the update failed: $SIG"; exit 1; }
   MIN_OS=$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" build/Driftland.app/Contents/Info.plist 2>/dev/null || echo 14.0)
   cat > dist/appcast.xml <<XML
 <?xml version="1.0" encoding="utf-8"?>
