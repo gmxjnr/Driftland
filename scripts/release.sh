@@ -42,6 +42,10 @@ DMG=dist/Driftland-$VERSION.dmg
 STAGE=$(mktemp -d)
 ditto build/Driftland.app "$STAGE/Driftland.app"
 ln -s /Applications "$STAGE/Applications"
+if [[ "$SIGNER" != Developer\ ID* ]]; then
+  # Not notarized: tell people how to open it the first time.
+  cp Support/FirstOpen.txt "$STAGE/If Driftland won't open.txt"
+fi
 rm -f "$DMG"
 hdiutil create -quiet -volname "Driftland $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
 rm -rf "$STAGE"
@@ -53,7 +57,7 @@ if [[ "$SIGNER" == Developer\ ID* ]] && xcrun notarytool history --keychain-prof
   xcrun stapler staple "$DMG"
   NOTE="notarized"
 else
-  NOTE="NOT notarized (needs a Developer ID Application certificate + 'driftland-notary' profile)"
+  NOTE="not notarized: people open it once via System Settings › Privacy & Security › Open Anyway (see the note in the dmg)"
 fi
 
 if [[ -n "$FEED_URL" ]]; then

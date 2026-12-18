@@ -1,0 +1,14 @@
+Opening Driftland the first time
+================================
+
+Driftland is a free app from an independent developer and isn't notarized by Apple,
+so macOS asks you to confirm it once:
+
+1. Drag Driftland into the Applications folder.
+2. Open Driftland. macOS says it can't check it, so click Done (or Cancel).
+3. Open System Settings › Privacy & Security, scroll down and click "Open Anyway"
+   next to the Driftland message. Confirm with your password or Touch ID.
+4. Driftland opens. Click Allow when it asks to talk to Finder, so islands can grow
+   around your icons.
+
+You only do this once. Updates install from inside Driftland without asking again.
